@@ -4,6 +4,7 @@
   "private": true,
   "description": "Adsterra advertising plugins for RPG Maker MZ",
   "scripts": {
-    "check": "node --check plugins/AdsterraSimpleBanner.js && node --check plugins/AdsterraSocialBar.js && node --check plugins/AdsterraPopunder.js"
+    "check": "node --check plugins/AdsterraSimpleBanner.js && node --check plugins/AdsterraSocialBar.js && node --check plugins/AdsterraPopunder.js",
+    "test": "node --test tests/*.test.cjs"
   }
 }

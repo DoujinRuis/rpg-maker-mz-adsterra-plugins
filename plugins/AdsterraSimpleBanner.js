@@ -1,6 +1,6 @@
 /*:
  * @target MZ
- * @plugindesc Adsterraのシンプルバナー広告を、スイッチONの間だけ表示します。
+ * @plugindesc スイッチでバナーを表示・非表示にします。実広告は非表示後10秒待って再表示します。
  * @author サラ
  *
  * @help
@@ -8,8 +8,14 @@
  * RPGツクールMZ用プラグインです。
  *
  * 指定したゲームスイッチがONの間だけ300x250の広告枠を表示します。
+ * 初回は待機せず、実広告を非表示にした後の再表示は10秒以上あけます。
+ * 10秒以内にONにした場合は、残り時間の経過後、ONのままなら再表示します。
+ * 待機中もゲームは進行します。OFFに戻すと再表示は行いません。
+ * イベント側に再表示用のウェイトを追加する必要はありません。
+ * この10秒はサイト独自の設定であり、今後変更する可能性があります。
+ * Adsterraが指定・承認した秒数という意味ではありません。
  * 座標は指定したゲーム変数から取得します。
- * DebugModeをONにすると、実広告の代わりに確認用の枠を表示します。
+ * DebugModeをONにすると、実広告の代わりに待機なしで確認用の枠を表示します。
  *
  * 広告スクリプトは /walletWork/ads/ad_frame.php 内のiframeで読み込むため、
  * 外部スクリプトのエラーがゲーム本体へ影響しにくくなります。
@@ -74,8 +80,11 @@
 
     const adWidth = 300;
     const adHeight = 250;
+    // Site policy; change in a future plugin release if the policy changes.
+    const redisplayWaitMs = 10_000;
 
     let adContainer = null;
+    let nextDisplayAt = 0;
     let lastSwitchState = null;
     const debugOverlayEnabled = new URLSearchParams(window.location.search).has("addebug")
         || window.localStorage.getItem("addebug") === "1";
@@ -187,6 +196,10 @@
         if (adContainer) {
             return;
         }
+        // Poll from the normal update loop instead of blocking the game or scheduling stale requests.
+        if (!debugMode && performance.now() < nextDisplayAt) {
+            return;
+        }
 
         log("createAdElement", {
             debugMode,
@@ -249,6 +262,8 @@
     function setupDebugAd() {
         log("setupDebugAd");
         updateDebugOverlay("setupDebugAd");
+        // Preview frames must not block the game's confirm/cancel controls.
+        adContainer.style.pointerEvents = "none";
         adContainer.style.border = "2px dashed red";
         adContainer.style.background = "rgba(255, 255, 255, 0.85)";
         adContainer.style.color = "red";
@@ -292,6 +307,10 @@
             log("removeAdElement");
             adContainer.parentNode.removeChild(adContainer);
             adContainer = null;
+            // Start once when an actual ad frame is removed, not on every OFF update.
+            if (!debugMode) {
+                nextDisplayAt = performance.now() + redisplayWaitMs;
+            }
         }
     }
 
@@ -331,4 +350,3 @@
         checkAdVisibility();
     };
 })();
-
