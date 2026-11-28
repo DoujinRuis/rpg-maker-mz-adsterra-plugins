@@ -1,6 +1,6 @@
 {
   "name": "rpg-maker-mz-adsterra-plugins",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Adsterra advertising plugins for RPG Maker MZ",
   "scripts": {

@@ -242,7 +242,7 @@
         iframe.src = frameUrl.href;
         iframe.width = String(adWidth);
         iframe.height = String(adHeight);
-        iframe.loading = "lazy";
+        iframe.loading = "eager";
         iframe.referrerPolicy = "no-referrer-when-downgrade";
         iframe.style.width = "100%";
         iframe.style.height = "100%";

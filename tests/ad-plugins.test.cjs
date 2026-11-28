@@ -111,6 +111,7 @@ test('real banner waits ten seconds from removal without blocking updates or req
   enabled = true;
   scene.updateMain();
   assert.equal(frames.length, 1, 'First display has no cooldown');
+  assert.equal(frames[0].loading, 'eager', 'Banner frame must load as soon as it is attached');
   assert.equal(body.children.length, 1);
   frames[0].listeners.load(); // Simulated iframe load: no real advertising network is contacted.
   await Promise.resolve();
